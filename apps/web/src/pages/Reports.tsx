@@ -70,7 +70,7 @@ export default function Reports() {
             <Card title={t('Giờ hát theo khung giờ')}>
               <div className="flex h-40 items-end gap-0.5">
                 {r.playByHour.map((h) => (
-                  <div key={h.hour} className="flex flex-1 flex-col items-center justify-end" title={`${h.hour}:00 · ${fmtDuration(h.playMs, false)}`}>
+                  <div key={h.hour} className="flex h-full flex-1 flex-col items-center justify-end" title={`${h.hour}:00 · ${fmtDuration(h.playMs, false)}`}>
                     <div className="w-full rounded-t bg-brand-500" style={{ height: `${(h.playMs / maxHour) * 100}%` }} />
                     <span className="mt-1 text-[10px] text-slate-400">{h.hour % 3 === 0 ? h.hour : ''}</span>
                   </div>
