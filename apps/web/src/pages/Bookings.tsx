@@ -67,8 +67,8 @@ export default function Bookings() {
 
   return (
     <div className="space-y-4">
-      <PageHeader title={t('Đặt phòng')} actions={can('booking.manage') && <Button onClick={() => setF(newForm())} disabled={!tables.data}><Plus size={16} /> {t('Đặt phòng mới')}</Button>} />
-      <Card>
+      <PageHeader title={t('Đặt phòng')} actions={can('booking.manage') && <Button data-tour="bookings-new" onClick={() => setF(newForm())} disabled={!tables.data}><Plus size={16} /> {t('Đặt phòng mới')}</Button>} />
+      <Card tour="bookings-list">
         <div className="mb-3 flex flex-wrap gap-2">
           <Input type="date" className="w-44" value={day} onChange={(e) => setDay(e.target.value)} />
           <Select className="w-40" value={status} onChange={(e) => setStatus(e.target.value as '' | BookingStatus)}>

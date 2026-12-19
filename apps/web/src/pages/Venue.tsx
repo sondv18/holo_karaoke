@@ -19,6 +19,7 @@ export default function Venue() {
     <div>
       <PageHeader title={t('Phòng & bảng giá')} />
       <Tabs
+        tour="venue-tabs"
         value={tab}
         onChange={setTab}
         items={[
@@ -301,7 +302,7 @@ function Tables() {
   const firstArea = areas.data?.[0]?.id ?? '';
   const firstType = types.data?.[0]?.id ?? '';
   return (
-    <Card title={t('Danh sách phòng')} actions={<Button size="sm" disabled={!firstArea || !firstType} onClick={() => setF({ id: null, areaId: firstArea, typeId: firstType, name: '', capacity: 8, items: [{ name: t('Micro không dây'), qty: 2 }, { name: t('Điều khiển'), qty: 1 }], sort: 0, active: true })}><Plus size={16} /> {t('Thêm phòng')}</Button>}>
+    <Card tour="venue-rooms" title={t('Danh sách phòng')} actions={<Button size="sm" disabled={!firstArea || !firstType} onClick={() => setF({ id: null, areaId: firstArea, typeId: firstType, name: '', capacity: 8, items: [{ name: t('Micro không dây'), qty: 2 }, { name: t('Điều khiển'), qty: 1 }], sort: 0, active: true })}><Plus size={16} /> {t('Thêm phòng')}</Button>}>
       {!q.data || !areas.data || !types.data ? <Loading /> : !firstArea || !firstType ? <Empty title={t('Hãy tạo khu vực và loại phòng trước')} /> : q.data.length === 0 ? <Empty title={t('Chưa có phòng')} /> : (
         <div className="overflow-hidden rounded-lg border border-slate-200">
           <table className="w-full text-sm">

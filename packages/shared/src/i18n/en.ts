@@ -1123,4 +1123,7 @@ export const EN: Record<string, string> = {
   'Nhập tên đồ dùng': 'Enter the item name',
   'Nhập đồ bị hỏng': 'Enter the damaged item',
   'Số tiền điều chỉnh khác 0': 'Adjustment amount must not be 0',
+
+  // Module Hướng dẫn
+  'Hướng dẫn': 'Guide',
 };

@@ -38,15 +38,17 @@ export default function Reports() {
         title={t('Báo cáo')}
         actions={
           <>
-            <Input type="date" value={from} onChange={(e) => setFrom(e.target.value)} className="w-40" />
-            <Input type="date" value={to} onChange={(e) => setTo(e.target.value)} className="w-40" />
-            <Button variant="outline" onClick={() => void exportXlsx()} loading={busy}><Download size={16} /> {t('Xuất Excel')}</Button>
+            <div data-tour="reports-filter" className="flex flex-wrap gap-2">
+              <Input type="date" value={from} onChange={(e) => setFrom(e.target.value)} className="w-40" />
+              <Input type="date" value={to} onChange={(e) => setTo(e.target.value)} className="w-40" />
+            </div>
+            <Button data-tour="reports-export" variant="outline" onClick={() => void exportXlsx()} loading={busy}><Download size={16} /> {t('Xuất Excel')}</Button>
           </>
         }
       />
       {!r ? <Loading /> : (
         <>
-          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+          <div data-tour="reports-stats" className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
             <Stat label={t('Tổng thu')} value={fmtVnd(r.revenue.total)} sub={t('{n} hóa đơn', { n: r.revenue.invoices })} />
             <Stat label={t('Tiền phòng')} value={fmtVnd(r.revenue.time + r.revenue.surcharge)} sub={`${t('Giờ')}: ${fmtVnd(r.revenue.time)} · ${t('Phụ thu')}: ${fmtVnd(r.revenue.surcharge)}`} />
             <Stat label={t('Dịch vụ')} value={fmtVnd(r.revenue.items + r.revenue.rental)} sub={`${t('Thuê thêm')}: ${fmtVnd(r.revenue.rental)} · ${t('Bồi thường')}: ${fmtVnd(r.revenue.damage)}`} />
@@ -55,7 +57,7 @@ export default function Reports() {
             <Stat label={t('Thu trừ chi')} value={fmtVnd(r.expenses.profit)} />
           </div>
           <div className="grid gap-4 lg:grid-cols-2">
-            <Card title={t('Công suất phòng')}>
+            <Card tour="reports-rooms" title={t('Công suất phòng')}>
               {r.utilization.length === 0 ? <Empty title={t('Chưa có phòng')} /> : (
                 <div className="space-y-2 text-sm">
                   {r.utilization.map((u) => (

@@ -11,6 +11,7 @@ import { Toasts } from './components/Toasts.tsx';
 import { LoginPage } from './pages/Login.tsx';
 import { useLive } from './lib/live.ts';
 import { SetupPage } from './pages/Setup.tsx';
+import { OnboardingProvider } from './onboarding/index.ts';
 
 const Dashboard = lazy(() => import('./pages/Dashboard.tsx'));
 const TableMap = lazy(() => import('./pages/TableMap.tsx'));
@@ -30,6 +31,7 @@ const Settings = lazy(() => import('./pages/Settings.tsx'));
 const Bookings = lazy(() => import('./pages/Bookings.tsx'));
 const Approvals = lazy(() => import('./pages/Approvals.tsx'));
 const Expenses = lazy(() => import('./pages/Expenses.tsx'));
+const Guide = lazy(() => import('./onboarding/components.tsx'));
 
 type Boot = 'loading' | 'setup' | 'login' | 'ready' | 'offline';
 
@@ -101,8 +103,9 @@ export function App() {
 
   // Vào phần mềm: phục vụ / thu ngân tới Sơ đồ phòng; quầy tới màn Quầy; còn lại Tổng quan
   const home = can('table.view') ? '/map' : can('bar.view') ? '/kitchen' : '/dashboard';
+  // Hướng dẫn / product tour (module độc lập, xem docs/onboarding.md)
   return (
-    <>
+    <OnboardingProvider>
       <Live />
       <Layout>
         <Suspense fallback={<Loading />}>
@@ -126,12 +129,13 @@ export function App() {
             <Route path="/bookings" element={<Bookings />} />
             <Route path="/approvals" element={<Approvals />} />
             <Route path="/expenses" element={<Expenses />} />
+            <Route path="/guide" element={<Guide />} />
             <Route path="*" element={<Navigate to="/" replace />} />
           </Routes>
         </Suspense>
       </Layout>
       <Toasts />
-    </>
+    </OnboardingProvider>
   );
 }
 

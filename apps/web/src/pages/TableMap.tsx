@@ -43,11 +43,13 @@ export default function TableMap() {
 
   return (
     <div className="space-y-5">
-      <PageHeader
-        title={t('Sơ đồ phòng')}
-        subtitle={<Legend />}
-        actions={q.data && <span className="text-sm text-slate-600">{t('{a} đang hát · {b} trống', { a: count('playing') + count('paused'), b: count('free') })}</span>}
-      />
+      <div data-tour="map-header">
+        <PageHeader
+          title={t('Sơ đồ phòng')}
+          subtitle={<Legend />}
+          actions={q.data && <span className="text-sm text-slate-600">{t('{a} đang hát · {b} trống', { a: count('playing') + count('paused'), b: count('free') })}</span>}
+        />
+      </div>
       {!q.data ? (
         <Loading />
       ) : q.data.areas.length === 0 ? (
@@ -66,14 +68,15 @@ export default function TableMap() {
             .map((a) => (
               <div key={a.id}>
                 <h3 className="mb-2 font-semibold text-slate-700">{a.name}</h3>
-                <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-4 xl:grid-cols-6">
+                <div data-tour="map-rooms" className="grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-4 xl:grid-cols-6">
                   {a.tables.map((tb) => {
                     const s = STATUS[tb.status];
                     const playMs = tb.playMs + (tb.runningSince != null ? Math.max(0, now - q.data.serverNow) : 0);
                     const left = tb.plannedEndAt != null ? tb.plannedEndAt - now : null;
                     const over = tb.guests > tb.capacity && tb.capacity > 0;
+                    // Hướng dẫn: ô phòng trống mang data-tour="map-room-free", ô có khách mang data-tour="map-room-busy"
                     return (
-                      <button key={tb.id} onClick={() => click(tb)} className={`flex min-h-36 flex-col rounded-xl border-2 p-3 text-left transition-colors ${s.box}`}>
+                      <button key={tb.id} data-tour={tb.status === 'free' ? 'map-room-free' : tb.sessionId ? 'map-room-busy' : undefined} onClick={() => click(tb)} className={`flex min-h-36 flex-col rounded-xl border-2 p-3 text-left transition-colors ${s.box}`}>
                         <div className="flex items-center justify-between gap-1">
                           <span className="font-bold text-slate-800">{tb.name}</span>
                           <span className={`h-2.5 w-2.5 shrink-0 rounded-full ${s.dot}`} />
