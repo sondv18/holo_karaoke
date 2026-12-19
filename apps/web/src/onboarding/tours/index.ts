@@ -49,18 +49,20 @@ const welcome: TourDef = {
   ],
 };
 
-/** Chào mừng cho nhân viên: không có Tổng quan, mở ngay ở màn làm việc của vai trò. */
-function staffWelcome(id: string, roles: string[], route: string): TourDef {
+/**
+ * Chào mừng cho nhân viên (không có Tổng quan). Mở ở trang Hướng dẫn, không gắn màn làm việc: nếu gắn /map hay /kitchen
+ * thì nút ❓ "Từ màn này đến hết" ở các màn đó sẽ bắt đầu từ màn chào thay vì từ màn đang xem.
+ */
+function staffWelcome(id: string, roles: string[]): TourDef {
   return {
     id,
     title: 'Bắt đầu làm việc',
     screen: 'Bắt đầu',
     summary: 'Làm quen menu và nút trợ giúp.',
     roles,
-    routes: [route],
+    routes: ['/guide'],
     steps: [
       {
-        route,
         title: 'Chào mừng đến HOLO Karaoke',
         body: 'Hướng dẫn ngắn đi qua các màn bạn dùng hằng ngày. Bấm "Tiếp" để xem, "Bỏ qua" để dừng; mở lại bất cứ lúc nào ở mục Hướng dẫn.',
       },
@@ -79,10 +81,10 @@ function staffWelcome(id: string, roles: string[], route: string): TourDef {
     ],
   };
 }
-/** Thu ngân, phục vụ: bắt đầu ở Sơ đồ phòng. */
-const welcomeFloor = staffWelcome('welcome-floor', ['cashier', 'waiter'], '/map');
-/** Quầy bar / bếp: bắt đầu ở màn Quầy. */
-const welcomeBar = staffWelcome('welcome-bar', ['bar'], '/kitchen');
+/** Thu ngân, phục vụ. */
+const welcomeFloor = staffWelcome('welcome-floor', ['cashier', 'waiter']);
+/** Quầy bar / bếp. */
+const welcomeBar = staffWelcome('welcome-bar', ['bar']);
 
 const shopInfo: TourDef = {
   id: 'shop-info',

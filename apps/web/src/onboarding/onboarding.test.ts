@@ -138,10 +138,13 @@ describe('Registry: lọc theo vai trò / quyền / màn', () => {
     expect(routeMatches('/session', '/session-x')).toBe(false);
   });
   it('nút ❓: tour của màn hiện tại, đã lọc quyền, không gồm What\'s New', () => {
-    expect(toursForRoute(TOURS, '/kitchen', viewer('bar')).map((t) => t.id)).toEqual(['welcome-bar', 'kitchen']);
+    expect(toursForRoute(TOURS, '/kitchen', viewer('bar')).map((t) => t.id)).toEqual(['kitchen']);
     expect(toursForRoute(TOURS, '/venue', viewer('cashier'))).toEqual([]);
     expect(toursForRoute(TOURS, '/venue', viewer('owner')).map((t) => t.id)).toEqual(['venue']);
-    expect(toursForRoute(TOURS, '/map', viewer('cashier')).map((t) => t.id)).toEqual(['welcome-floor', 'map']);
+    expect(toursForRoute(TOURS, '/map', viewer('cashier')).map((t) => t.id)).toEqual(['map']);
+    // ❓ "Từ màn này đến hết" ở màn làm việc của nhân viên bắt đầu đúng màn đó, không về màn chào
+    expect(segmentForRoute(journeySegments(FULL_JOURNEY, TOURS, viewer('bar')), '/kitchen')).toBe(1);
+    expect(segmentForRoute(journeySegments(FULL_JOURNEY, TOURS, viewer('waiter')), '/map')).toBe(1);
     expect(toursForRoute(TOURS, '/map', viewer('owner')).map((t) => t.id)).toEqual(['map']);
     expect(toursForRoute(TOURS, '/dashboard', viewer('owner')).map((t) => t.id)).toEqual(['welcome']);
   });

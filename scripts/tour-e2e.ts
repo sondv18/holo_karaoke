@@ -7,8 +7,8 @@
 // Chạy trên máy tính (1366x800) và điện thoại (390x844). Chỉ đọc, không ghi gì vào dữ liệu.
 //
 // Cách chạy (Node 26 chạy thẳng file .ts):
-//   CE_E2E_URL=http://127.0.0.1:48010 CE_E2E_USER=chu CE_E2E_PASS=... \
-//   [CE_E2E_USER2=giaovien CE_E2E_PASS2=...] [CE_E2E_SHOTS=thu-muc-anh] [CE_E2E_BROWSER=msedge|chrome|<đường dẫn exe>] \
+//   KR_E2E_URL=http://127.0.0.1:48040 KR_E2E_USER=chu KR_E2E_PASS=... \
+//   [KR_E2E_USER2=nhanvien KR_E2E_PASS2=...] [KR_E2E_SHOTS=thu-muc-anh] [KR_E2E_BROWSER=msedge|chrome|<đường dẫn exe>] \
 //   node scripts/tour-e2e.ts
 import fs from 'node:fs';
 import path from 'node:path';
@@ -16,14 +16,14 @@ import { chromium, type Browser, type BrowserContext, type Page } from 'playwrig
 import { FULL_JOURNEY, TOURS } from '../apps/web/src/onboarding/tours/index.ts';
 import { journeySegments, stepsForDevice, visibleTours } from '../apps/web/src/onboarding/registry.ts';
 
-const BASE = (process.env.CE_E2E_URL ?? 'http://127.0.0.1:48010').replace(/\/$/, '');
-const SHOTS = process.env.CE_E2E_SHOTS ?? '';
+const BASE = (process.env.KR_E2E_URL ?? 'http://127.0.0.1:48040').replace(/\/$/, '');
+const SHOTS = process.env.KR_E2E_SHOTS ?? '';
 const accounts = [
-  { user: process.env.CE_E2E_USER, pass: process.env.CE_E2E_PASS },
-  { user: process.env.CE_E2E_USER2, pass: process.env.CE_E2E_PASS2 },
+  { user: process.env.KR_E2E_USER, pass: process.env.KR_E2E_PASS },
+  { user: process.env.KR_E2E_USER2, pass: process.env.KR_E2E_PASS2 },
 ].filter((a): a is { user: string; pass: string } => !!a.user && !!a.pass);
 if (!accounts.length) {
-  console.error('Cần CE_E2E_USER và CE_E2E_PASS (tài khoản thử).');
+  console.error('Cần KR_E2E_USER và KR_E2E_PASS (tài khoản thử).');
   process.exit(2);
 }
 
@@ -37,7 +37,7 @@ const warn: string[] = [];
 const sel = (n: string) => `[data-tour="${n}"]`;
 
 async function launch(): Promise<Browser> {
-  const b = process.env.CE_E2E_BROWSER ?? 'msedge';
+  const b = process.env.KR_E2E_BROWSER ?? 'msedge';
   if (b === 'msedge' || b === 'chrome') return chromium.launch({ channel: b, headless: true });
   return chromium.launch({ executablePath: b, headless: true });
 }
