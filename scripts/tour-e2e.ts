@@ -4,7 +4,8 @@
 //  2) Chạy thật từng tour qua giao diện (trang Hướng dẫn > Xem, bấm Tiếp tới hết) và chụp ảnh từng bước.
 //  3) Hành trình liền mạch: chạy trọn từ đầu (trang Hướng dẫn > Xem toàn bộ), kiểm tra thứ tự màn, nút "Tiếp: <màn> →",
 //     "Trước" quay về màn trước; dừng giữa chừng rồi "Tiếp tục từ chỗ dừng"; bấm ❓ > "Từ màn này đến hết" ở màn giữa.
-// Chạy trên máy tính (1366x800) và điện thoại (390x844). Chỉ đọc, không ghi gì vào dữ liệu.
+//  4) Bấm ❓ lúc màn còn đang tải (làm chậm API): bước tùy chọn không bị bỏ, tổng "Bước x/y" không đổi.
+// Chạy trên máy tính (1366x800) và điện thoại (390x844), Edge tiếng Việt, múi giờ Asia/Ho_Chi_Minh. Chỉ đọc, không ghi gì vào dữ liệu.
 //
 // Cách chạy (Node 26 chạy thẳng file .ts):
 //   KR_E2E_URL=http://127.0.0.1:48040 KR_E2E_USER=chu KR_E2E_PASS=... \
@@ -12,7 +13,7 @@
 //   node scripts/tour-e2e.ts
 import fs from 'node:fs';
 import path from 'node:path';
-import { chromium, type Browser, type BrowserContext, type Page } from 'playwright-core';
+import { chromium, type Browser, type BrowserContext, type Page, type Route } from 'playwright-core';
 import { FULL_JOURNEY, TOURS } from '../apps/web/src/onboarding/tours/index.ts';
 import { journeySegments, stepsForDevice, visibleTours } from '../apps/web/src/onboarding/registry.ts';
 
@@ -38,8 +39,9 @@ const sel = (n: string) => `[data-tour="${n}"]`;
 
 async function launch(): Promise<Browser> {
   const b = process.env.KR_E2E_BROWSER ?? 'msedge';
-  if (b === 'msedge' || b === 'chrome') return chromium.launch({ channel: b, headless: true });
-  return chromium.launch({ executablePath: b, headless: true });
+  // Trình duyệt tiếng Việt, như máy của quán (định dạng ngày dd/mm, số 1.000)
+  if (b === 'msedge' || b === 'chrome') return chromium.launch({ channel: b, headless: true, args: ['--lang=vi-VN'] });
+  return chromium.launch({ executablePath: b, headless: true, args: ['--lang=vi-VN'] });
 }
 
 async function visible(page: Page, names: string[], timeout: number): Promise<boolean> {
@@ -97,8 +99,13 @@ async function checkSelectors(page: Page, label: string, viewer: { role: string;
   }
 }
 
+/** Số bước mỗi tour khi chạy bình thường (để so với lúc màn tải chậm). */
+const stepCount = new Map<string, number>();
+const totalOf = (progress: string) => /(?:Bước|Step) \d+\/(\d+)/.exec(progress)?.[1] ?? '';
+
 async function runTours(page: Page, label: string, viewer: { role: string; permissions: string[] }) {
   for (const tour of visibleTours(TOURS, viewer).filter((t) => !t.hidden)) {
+    const totals = new Set<string>();
     await page.goto(BASE + '/guide');
     const btn = page.locator(`[data-guide-tour="${tour.id}"] button`);
     await btn.waitFor({ state: 'visible', timeout: 8000 });
@@ -114,6 +121,7 @@ async function runTours(page: Page, label: string, viewer: { role: string; permi
       }
       await page.waitForTimeout(450); // chờ hiệu ứng
       if (SHOTS) await page.screenshot({ path: path.join(SHOTS, `${label}-${tour.id}-${String(n + 1).padStart(2, '0')}.png`) });
+      totals.add(totalOf((await pop.locator('.driver-popover-progress-text').textContent()) ?? ''));
       const next = page.locator('.driver-popover-next-btn');
       const step = await pop.getAttribute('data-tour-step');
       const isLast = /^(Xong|Done)$/.test(((await next.textContent()) ?? '').trim());
@@ -128,6 +136,9 @@ async function runTours(page: Page, label: string, viewer: { role: string; permi
     await page.waitForTimeout(300);
     if (await page.locator('.driver-popover').isVisible()) errors.push(`[${label}] tour "${tour.id}" chưa đóng sau bước cuối`);
     if (await page.locator('.driver-overlay').isVisible().catch(() => false)) errors.push(`[${label}] tour "${tour.id}" còn lớp phủ sau khi xong`);
+    if (totals.size > 1) errors.push(`[${label}] tour "${tour.id}": tổng "Bước x/y" đổi giữa chừng (${[...totals].join(', ')})`);
+    if (totals.size === 1 && Number([...totals][0]) !== n) errors.push(`[${label}] tour "${tour.id}": tổng ${[...totals][0]} bước nhưng chạy ${n} bước`);
+    stepCount.set(`${label}:${tour.id}`, n);
     console.log(`  ${label} ${tour.id}: ${n} bước`);
   }
   // Đã xem => trang Hướng dẫn hiện "Xem lại"
@@ -267,12 +278,51 @@ async function runJourney(page: Page, label: string, viewer: { role: string; per
   }
 }
 
+/**
+ * Bấm ❓ lúc màn còn đang tải (API chậm 1,5 giây, như máy yếu / mạng LAN): mọi màn có bước tùy chọn phải chạy đủ số bước
+ * như bình thường, tổng "Bước x/y" không đổi. Phần tử data-tour của bước tùy chọn phải có ngay từ lúc vào màn.
+ */
+async function slowScreens(page: Page, label: string, viewer: { role: string; permissions: string[] }) {
+  const slow = async (route: Route) => {
+    if (route.request().method() === 'GET' && !/\/api\/v1\/(auth|setup)\//.test(route.request().url())) await new Promise((r) => setTimeout(r, 1500));
+    await route.continue().catch(() => undefined);
+  };
+  for (const tour of visibleTours(TOURS, viewer).filter((t) => !t.hidden && t.routes?.[0] && t.routes[0] !== '/guide' && t.steps.some((s) => s.optional))) {
+    const want = stepCount.get(`${label}:${tour.id}`);
+    await page.route(/\/api\/v1\//, slow);
+    await page.goto(BASE + tour.routes![0]!);
+    const help = page.locator('[data-tour="onb-help"]:visible').first();
+    await help.click();
+    const only = page.locator('[data-onb-help="only-here"]');
+    if (await only.waitFor({ state: 'visible', timeout: 1500 }).then(() => true, () => false)) await only.click();
+    const totals = new Set<string>();
+    let n = 0;
+    for (; n < 20; n++) {
+      const p = await readPop(page);
+      if (!p) break;
+      totals.add(totalOf(p.progress));
+      if (n === 0 && SHOTS) await page.screenshot({ path: path.join(SHOTS, `${label}-tai-cham-${tour.id}.png`) });
+      if (isDone(p.next)) {
+        await page.locator('.driver-popover-next-btn').click();
+        n++;
+        break;
+      }
+      await clickAndWaitChange(page, '.driver-popover-next-btn', p.step);
+    }
+    await page.unroute(/\/api\/v1\//, slow);
+    await page.locator('.driver-popover-close-btn').click().catch(() => {});
+    if (totals.size > 1) errors.push(`[${label}] tải chậm, tour "${tour.id}": tổng "Bước x/y" đổi (${[...totals].join(', ')})`);
+    if (want !== undefined && n !== want) errors.push(`[${label}] tải chậm, tour "${tour.id}": chạy ${n} bước, bình thường ${want} bước`);
+    else console.log(`  ${label} tải chậm ${tour.id}: ${n} bước, tổng ${[...totals].join(',')}`);
+  }
+}
+
 const browser = await launch();
 try {
   if (SHOTS) fs.mkdirSync(SHOTS, { recursive: true });
   for (const acc of accounts) {
     for (const vp of VIEWPORTS) {
-      const ctx = await browser.newContext({ ...vp.opts, locale: 'vi-VN' });
+      const ctx = await browser.newContext({ ...vp.opts, locale: 'vi-VN', timezoneId: 'Asia/Ho_Chi_Minh' });
       const me = await login(ctx, acc.user, acc.pass);
       await quietOnboarding(ctx, 'main', me.id);
       const page = await ctx.newPage();
@@ -282,6 +332,7 @@ try {
       await checkSelectors(page, label, me, vp.desktop);
       await runTours(page, label, me);
       await runJourney(page, label, me, vp.desktop);
+      await slowScreens(page, label, me);
       await ctx.close();
     }
   }
