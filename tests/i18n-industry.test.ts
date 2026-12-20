@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-// Bản dịch tiếng Anh không còn câu của khuôn khác (HOLO Salon: thợ, xoay tua, phiếu; HOLO Bida: cơ, lỗ)
+// Bản dịch tiếng Anh không còn câu của khuôn khác (HOLO Salon: thợ, xoay tua, phiếu; HOLO Bida: bàn, cơ)
 // và mỗi câu trong từ điển đều được dùng ở mã nguồn (câu thừa dễ mang chữ của ngành khác).
 import fs from 'node:fs';
 import path from 'node:path';
@@ -20,7 +20,7 @@ const src = files.map((f) => fs.readFileSync(f, 'utf8')).join('\n').replace(/\\'
 
 describe('từ điển tiếng Anh', () => {
   it('không có chữ của ngành khác', () => {
-    const bad = Object.entries(EN).filter(([k, v]) => /\bthợ\b|xoay tua|cắt tóc|quán tóc|bida|barber|salon|haircut|billiard|\bcue\b/i.test(`${k} ${v}`));
+    const bad = Object.entries(EN).filter(([k, v]) => /\bthợ\b|xoay tua|cắt tóc|quán tóc|bida|\bbàn\b|barber|salon|haircut|billiard|\bcue\b|\btables?\b/i.test(`${k} ${v}`));
     expect(bad).toEqual([]);
   });
   it('mọi câu đều được dùng trong mã nguồn', () => {
