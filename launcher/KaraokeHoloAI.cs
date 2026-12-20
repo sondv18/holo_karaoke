@@ -17,7 +17,7 @@ using System.Windows.Forms;
 
 [assembly: AssemblyTitle("HOLO Karaoke")]
 [assembly: AssemblyProduct("HOLO Karaoke")]
-[assembly: AssemblyDescription("Quan ly quan cat toc - GPL-3.0-or-later")]
+[assembly: AssemblyDescription("Quan ly quan karaoke - GPL-3.0-or-later")]
 [assembly: AssemblyCopyright("HOLO Karaoke contributors - GPL-3.0-or-later")]
 
 namespace KaraokeHoloAI
