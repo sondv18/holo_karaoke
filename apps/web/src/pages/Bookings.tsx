@@ -12,7 +12,7 @@ import { t } from '../lib/i18n.ts';
 import { fmtDateTime, fmtTime, fromLocalInput, toLocalInput, todayIso } from '../lib/format.ts';
 import { serverNow } from '../lib/clock.ts';
 import { toast, useApp } from '../lib/store.ts';
-import { Badge, Button, Card, Empty, Field, Input, Loading, Modal, PageHeader, Select, Textarea } from '../components/ui.tsx';
+import { Badge, Button, Card, Empty, Field, Input, Loading, Modal, PageHeader, Select, Textarea, LocalDateTimeInput } from '../components/ui.tsx';
 
 const STATUS: Record<BookingStatus, { label: string; color: string }> = {
   booked: { label: 'Đã đặt', color: 'blue' },
@@ -123,8 +123,8 @@ export default function Bookings() {
             </Field>
             <Field label={t('Tên khách')}><Input value={f.customerName} onChange={(e) => setF({ ...f, customerName: e.target.value })} autoFocus /></Field>
             <Field label={t('Điện thoại')}><Input value={f.phone} onChange={(e) => setF({ ...f, phone: e.target.value })} /></Field>
-            <Field label={t('Từ')}><Input type="datetime-local" value={f.start} onChange={(e) => setF({ ...f, start: e.target.value })} /></Field>
-            <Field label={t('Đến')}><Input type="datetime-local" value={f.end} onChange={(e) => setF({ ...f, end: e.target.value })} /></Field>
+            <Field label={t('Từ')}><LocalDateTimeInput step={5} value={f.start} onChange={(v) => setF({ ...f, start: v })} /></Field>
+            <Field label={t('Đến')}><LocalDateTimeInput step={5} value={f.end} onChange={(v) => setF({ ...f, end: v })} /></Field>
             <Field label={t('Số khách')}><Input type="number" min={0} value={f.guests} onChange={(e) => setF({ ...f, guests: Math.max(0, Number(e.target.value)) })} /></Field>
             <Field label={t('Ghi chú')} className="sm:col-span-2"><Textarea rows={2} value={f.note} onChange={(e) => setF({ ...f, note: e.target.value })} /></Field>
             <p className="text-xs text-slate-500 sm:col-span-2">{t('Máy chủ kiểm tra trùng lịch với các lượt đặt khác và phiên đang hát của phòng.')}</p>

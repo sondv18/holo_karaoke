@@ -26,7 +26,7 @@ import { fmtDateTime, fmtTime, fmtVnd, toLocalInput } from '../lib/format.ts';
 import { liveFigures, useTick } from '../lib/clock.ts';
 import { surchargeText } from '../lib/surcharge.ts';
 import { toast, useApp } from '../lib/store.ts';
-import { Badge, Button, Card, Empty, Field, Input, Loading, Modal, PageHeader, Select } from '../components/ui.tsx';
+import { Badge, Button, Card, Empty, Field, Input, Loading, Modal, PageHeader, Select, LocalDateTimeInput } from '../components/ui.tsx';
 
 const ST: Record<OrderItemStatus, { label: string; color: string }> = {
   queued: { label: 'Chờ quầy', color: 'slate' },
@@ -413,7 +413,7 @@ function AdjustModal({ s, approval, onClose, onOk, busy }: { s: SessionDto; appr
             <option value="end" disabled={!seg?.endedAt}>{t('Giờ kết thúc')}</option>
           </Select>
         </Field>
-        <Field label={t('Giờ mới')}><Input type="datetime-local" value={value} onChange={(e) => setValue(e.target.value)} /></Field>
+        <Field label={t('Giờ mới')}><LocalDateTimeInput value={value} onChange={setValue} /></Field>
         <Field label={t('Lý do (bắt buộc)')}><Input value={reason} onChange={(e) => setReason(e.target.value)} /></Field>
       </div>
     </Modal>

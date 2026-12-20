@@ -9,7 +9,7 @@ import { api, errMsg } from '../lib/api.ts';
 import { t } from '../lib/i18n.ts';
 import { fmtVnd } from '../lib/format.ts';
 import { toast } from '../lib/store.ts';
-import { Badge, Button, Card, Empty, Field, Input, Loading, Modal, PageHeader, Select, Tabs } from '../components/ui.tsx';
+import { Badge, Button, Card, Empty, Field, Input, Loading, Modal, PageHeader, Select, Tabs, TimeInput } from '../components/ui.tsx';
 
 type Tab = 'tables' | 'types' | 'rates' | 'areas';
 
@@ -177,7 +177,7 @@ function Rates() {
                   <div key={i} className="rounded-md border border-slate-200 p-2">
                     <div className="flex flex-wrap items-end gap-2">
                       <Field label={t('Tên khung')} className="w-36"><Input value={b.label} onChange={(e) => setBand(i, { label: e.target.value })} /></Field>
-                      <Field label={t('Từ')} className="w-24"><Input type="time" value={minToHHMM(b.startMin)} onChange={(e) => setBand(i, { startMin: hhmmToMin(e.target.value) || 0 })} /></Field>
+                      <Field label={t('Từ')} className="w-36"><TimeInput step={15} value={minToHHMM(b.startMin)} onChange={(v) => setBand(i, { startMin: hhmmToMin(v) || 0 })} /></Field>
                       <Field label={t('Đến')} className="w-24"><Input value={minToHHMM(b.endMin)} onChange={(e) => { const v = hhmmToMin(e.target.value); if (!Number.isNaN(v)) setBand(i, { endMin: v }); }} placeholder="24:00" /></Field>
                       <Field label={t('Giá (đồng/giờ)')} className="w-32"><Input type="number" min={0} step={1000} value={b.pricePerHour} onChange={(e) => setBand(i, { pricePerHour: Number(e.target.value) })} /></Field>
                       <label className="flex h-10 items-center gap-1 text-sm"><input type="checkbox" checked={b.peak} onChange={(e) => setBand(i, { peak: e.target.checked })} /> {t('Cao điểm')}</label>
@@ -209,8 +209,8 @@ function Rates() {
               <div className="mb-2 text-sm font-medium text-slate-700">{t('Phụ thu')}</div>
               <div className="grid gap-3 sm:grid-cols-3">
                 <Field label={t('Phụ thu giờ khuya (%)')} hint={t('0 = tắt')}><Input type="number" min={0} max={300} value={f.latePercent} onChange={(e) => setF({ ...f, latePercent: Number(e.target.value) })} /></Field>
-                <Field label={t('Khuya từ')}><Input type="time" value={minToHHMM(f.lateStartMin % 1440)} onChange={(e) => setF({ ...f, lateStartMin: hhmmToMin(e.target.value) || 0 })} /></Field>
-                <Field label={t('Đến')} hint={t('qua nửa đêm được, ví dụ 23:00–06:00')}><Input type="time" value={minToHHMM(f.lateEndMin % 1440)} onChange={(e) => setF({ ...f, lateEndMin: hhmmToMin(e.target.value) || 0 })} /></Field>
+                <Field label={t('Khuya từ')}><TimeInput step={15} value={minToHHMM(f.lateStartMin % 1440)} onChange={(v) => setF({ ...f, lateStartMin: hhmmToMin(v) || 0 })} /></Field>
+                <Field label={t('Đến')} hint={t('qua nửa đêm được, ví dụ 23:00–06:00')}><TimeInput step={15} value={minToHHMM(f.lateEndMin % 1440)} onChange={(v) => setF({ ...f, lateEndMin: hhmmToMin(v) || 0 })} /></Field>
                 <Field label={t('Phụ thu ngày lễ (%)')} hint={t('ngày lễ khai báo ở Cài đặt')}><Input type="number" min={0} max={300} value={f.holidayPercent} onChange={(e) => setF({ ...f, holidayPercent: Number(e.target.value) })} /></Field>
                 <Field label={t('Quá sức chứa (đồng/người/giờ)')} className="sm:col-span-2"><Input type="number" min={0} step={1000} value={f.extraGuestPerHour} onChange={(e) => setF({ ...f, extraGuestPerHour: Number(e.target.value) })} /></Field>
               </div>

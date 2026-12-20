@@ -42,7 +42,7 @@ export function monthStartMs(): number {
 /** "19:30" — giờ:phút theo giờ máy (giờ hẹn, giờ đặt phòng). */
 export const fmtTime = (ms: number | null | undefined) => (ms ? new Intl.DateTimeFormat(loc(), { hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).format(ms) : '');
 
-/** Giá trị cho ô <input type="datetime-local"> từ mốc ms (giờ máy) và ngược lại. */
+/** Chuỗi "YYYY-MM-DDTHH:MM" (ô ngày + giờ 24h LocalDateTimeInput) từ mốc ms (giờ máy) và ngược lại. */
 export function toLocalInput(ms: number): string {
   const d = new Date(ms);
   const p = (n: number) => String(n).padStart(2, '0');
