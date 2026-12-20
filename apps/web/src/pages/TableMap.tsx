@@ -50,6 +50,8 @@ export default function TableMap() {
           actions={q.data && <span className="text-sm text-slate-600">{t('{a} đang hát · {b} trống', { a: count('playing') + count('paused'), b: count('free') })}</span>}
         />
       </div>
+      {/* Khung data-tour có ngay từ lúc vào màn: bấm ❓ khi sơ đồ đang tải không bị bỏ các bước chỉ vào phòng */}
+      <div data-tour="map-rooms" className="space-y-5">
       {!q.data ? (
         <Loading />
       ) : q.data.areas.length === 0 ? (
@@ -68,7 +70,7 @@ export default function TableMap() {
             .map((a) => (
               <div key={a.id}>
                 <h3 className="mb-2 font-semibold text-slate-700">{a.name}</h3>
-                <div data-tour="map-rooms" className="grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-4 xl:grid-cols-6">
+                <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-4 xl:grid-cols-6">
                   {a.tables.map((tb) => {
                     const s = STATUS[tb.status];
                     const playMs = tb.playMs + (tb.runningSince != null ? Math.max(0, now - q.data.serverNow) : 0);
@@ -137,6 +139,7 @@ export default function TableMap() {
             ))}
         </>
       )}
+      </div>
       {opening && <OpenModal table={opening} onClose={() => setOpening(null)} onOpened={(id) => nav(`/session/${id}`)} />}
       {cleaning && <CleanModal table={cleaning} onClose={() => setCleaning(null)} />}
     </div>

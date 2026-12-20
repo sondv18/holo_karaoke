@@ -46,6 +46,8 @@ export default function Reports() {
           </>
         }
       />
+      {/* Khung data-tour có ngay từ lúc vào màn: bấm ❓ khi báo cáo đang tải không bị bỏ bước Số liệu / Công suất */}
+      <div data-tour="reports-body" className="space-y-4">
       {!r ? <Loading /> : (
         <>
           <div data-tour="reports-stats" className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
@@ -124,6 +126,7 @@ export default function Reports() {
           </Card>
         </>
       )}
+      </div>
     </div>
   );
 }

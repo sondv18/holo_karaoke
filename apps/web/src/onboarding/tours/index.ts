@@ -15,7 +15,11 @@ const welcome: TourDef = {
   perms: ['report.view'],
   steps: [
     {
+      // Chỉ vào tiêu đề Tổng quan (không dùng hộp giữa màn hình): bộ chạy chờ màn Tổng quan vẽ xong rồi mới đếm bước,
+      // bấm ❓ ngay lúc màn đang tải thì danh sách việc cần làm vẫn được tính, tổng "Bước x/y" không đổi.
+      target: 'dash-header',
       route: '/dashboard',
+      side: 'bottom',
       title: 'Chào mừng đến HOLO Karaoke',
       body: 'Hướng dẫn sẽ đi lần lượt qua các màn chính của quán, theo đúng thứ tự làm việc: cài đặt, phòng và giá giờ, đồ uống, mở phòng, thanh toán, báo cáo. Bấm "Tiếp" để xem, "Bỏ qua" để dừng; mở lại và tiếp tục bất cứ lúc nào ở mục Hướng dẫn.',
     },
@@ -190,14 +194,15 @@ const map: TourDef = {
       side: 'bottom',
     },
     {
-      target: 'map-room-free',
+      // Ô phòng chỉ có sau khi sơ đồ tải xong; khung map-rooms có ngay từ lúc vào màn (bấm ❓ lúc đang tải không mất bước)
+      target: ['map-room-free', 'map-rooms'],
       optional: true,
       title: 'Mở phòng tính giờ',
       body: 'Bấm vào phòng trống, nhập số khách, chọn định hát (tự do hoặc số giờ) và hội viên nếu có, rồi "Mở phòng & bắt đầu tính giờ". Phòng có khách đặt trước, máy nhắc giờ khách tới.',
       side: 'bottom',
     },
     {
-      target: 'map-room-busy',
+      target: ['map-room-busy', 'map-rooms'],
       optional: true,
       title: 'Phòng đang hát',
       body: 'Bấm vào phòng đang hát để gọi đồ, thêm giờ, chuyển phòng, ghi hư hỏng, thu cọc và thanh toán. Còn ít phút hoặc quá giờ hẹn thì ô phòng đổi màu chữ.',
@@ -349,14 +354,14 @@ const reports: TourDef = {
       side: 'bottom',
     },
     {
-      target: 'reports-stats',
+      target: ['reports-stats', 'reports-body'],
       optional: true,
       title: 'Số liệu chính',
       body: 'Tổng thu, tiền phòng (giờ + phụ thu), dịch vụ, giảm giá, chi phí, thu trừ chi.',
       side: 'bottom',
     },
     {
-      target: 'reports-rooms',
+      target: ['reports-rooms', 'reports-body'],
       optional: true,
       title: 'Công suất phòng',
       body: 'Phòng nào hát nhiều, khung giờ nào đông, món bán chạy, hư hỏng và các ca thu ngân.',

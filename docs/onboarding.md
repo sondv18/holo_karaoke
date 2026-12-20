@@ -100,6 +100,12 @@ tour theo từng màn, trang **Hướng dẫn** để xem lại, khung **Có gì
    `<div data-tour="...">`. Cùng tên có thể gắn ở cả bố cục máy tính và điện thoại:
    bộ chạy lấy phần tử **đang hiện** đầu tiên. `target` cũng nhận mảng tên để dự phòng
    (vd. `['nav-main', 'nav-mobile-menu']`).
+   **Bước `optional` phải có phần tử ngay từ lúc vào màn**: khi vào màn, bộ chạy đếm bước theo phần tử đang có, nên
+   phần tử chỉ vẽ sau khi dữ liệu về (nằm trong nhánh `Loading`) làm bộ đếm "Bước x/y" đổi và nút "Xong" hiện sớm nếu
+   bấm ❓ lúc màn đang tải. Đặt `data-tour` lên khung bọc ngoài nhánh tải (`Card` có `Loading` bên trong, hoặc
+   `<div data-tour>` quanh cả khối), hoặc cho `target` một tên dự phòng là khung đó (vd. Sơ đồ phòng:
+   `['map-room-free', 'map-rooms']`, Báo cáo: `['reports-stats', 'reports-body']`). Bước đầu của tour cũng không nên là
+   hộp giữa màn hình nếu tour có bước `optional` (tour Chào mừng chỉ vào tiêu đề Tổng quan `dash-header`).
 2. Thêm `TourDef` vào `tours/index.ts`:
 
    ```ts
@@ -157,7 +163,10 @@ Kịch bản e2e báo lỗi (thoát mã 1) nếu phần tử `data-tour` của m
 (trừ bước `optional`), nếu tour không hiện popover, hoặc còn lớp phủ sau bước cuối. Với hành trình, nó báo lỗi
 nếu thứ tự màn khác `journeySegments` theo quyền, số "Màn x/y" sai, bộ đếm bước vượt tổng, "Trước" ở đầu màn 2
 không về cuối màn 1, "Bỏ qua" không dừng, "Tiếp tục từ chỗ dừng" mở sai bước, hoặc ❓ > "Từ màn này đến hết" ở màn
-giữa không đi đúng tới hết. Kịch bản chỉ đọc, không ghi dữ liệu. Nên chạy trên dữ liệu mẫu (Cài đặt >
+giữa không đi đúng tới hết. Phần cuối bấm ❓ > "Chỉ màn này" ở mọi màn có bước `optional` trong lúc API chậm 1,5 giây,
+báo lỗi nếu số bước khác lúc bình thường hoặc tổng "Bước x/y" đổi giữa chừng (lần chạy tour bình thường cũng kiểm tổng
+không đổi). Trình duyệt chạy tiếng Việt (`--lang=vi-VN`, `locale: 'vi-VN'`), múi giờ `Asia/Ho_Chi_Minh`, như máy của
+quán. Kịch bản chỉ đọc, không ghi dữ liệu. Nên chạy trên dữ liệu mẫu (Cài đặt >
 Dữ liệu mẫu, tức `POST /api/v1/demo/seed`), mở thêm một phòng đang hát và báo xong một món ở quầy để các bước có
 điều kiện (phòng đang hát, món chờ ra) cũng được kiểm tra.
 

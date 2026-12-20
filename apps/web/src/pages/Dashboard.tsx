@@ -17,7 +17,9 @@ export default function Dashboard() {
   const maxHour = Math.max(1, ...(d?.byHour.map((h) => h.revenue) ?? [1]));
   return (
     <div className="space-y-4">
-      <PageHeader title={shop.data?.name ?? 'HOLO Karaoke'} subtitle={`${me.fullName} · ${t(ROLE_LABELS[me.role])}`} />
+      <div data-tour="dash-header">
+        <PageHeader title={shop.data?.name ?? 'HOLO Karaoke'} subtitle={`${me.fullName} · ${t(ROLE_LABELS[me.role])}`} />
+      </div>
       <OnboardingChecklist />
       {!d ? (
         <Loading />
