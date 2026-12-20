@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Gọi đồ + thuê thêm, hội viên, cọc, chia tiền nhóm, thanh toán, dọn phòng, ca thu ngân, chứng từ điều chỉnh,
 // báo cáo (docs/02-dac-ta.md mục 4–8, mã BR-M.., BR-C.., BR-K.., BR-R..).
+import { createRequire } from 'node:module';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import type { FastifyInstance } from 'fastify';
 import { localDayStart, MINUTE, type BillDto, type InvoiceDto, type InvoiceRowDto, type ReportDto, type SessionDto, type ShiftDto, type TableMapDto } from '../packages/shared/src/index.ts';
@@ -175,6 +176,14 @@ describe('tiền, ca, báo cáo', () => {
     expect(x.statusCode).toBe(200);
     expect(String(x.headers['content-type'])).toContain('spreadsheetml');
     expect(x.rawPayload.subarray(0, 2).toString()).toBe('PK');
+    // Thời điểm trong file Excel theo giờ quán dd/mm/yyyy HH:mm, không phải giờ UTC dạng ISO
+    const ExcelJS = createRequire(new URL('../apps/server/package.json', import.meta.url))('exceljs') as typeof import('exceljs');
+    const wb = new ExcelJS.Workbook();
+    await wb.xlsx.load(x.rawPayload as unknown as ArrayBuffer);
+    const cells = (name: string) => wb.worksheets.find((w) => w.name === name)!.getSheetValues().flat().map(String);
+    expect(cells('Hóa đơn')).toContain('16/12/2026 19:30');
+    expect(cells('Ca thu ngân').some((v) => v.startsWith('16/12/2026 '))).toBe(true);
+    expect(wb.worksheets.flatMap((w) => w.getSheetValues().flat().map(String)).some((v) => /\d{4}-\d{2}-\d{2}T\d{2}:\d{2}/.test(v))).toBe(false);
   });
 
   it('quầy: món cần pha vào màn quầy, đồ không chế biến và thuê cơ sẵn sàng mang ra ngay', async () => {

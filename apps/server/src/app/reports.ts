@@ -224,11 +224,19 @@ function sheet(wb: ExcelJS.Workbook, name: string, title: string, head: string[]
   return ws;
 }
 
+/** Thời điểm trong file Excel: dd/mm/yyyy HH:mm theo múi giờ quán (không ghi giờ UTC dạng ISO, lệch 7 tiếng với giờ VN). */
+export function localStamp(ms: number, tz?: string): string {
+  const c = localClock(ms, tz);
+  const [y, m, d] = c.day.split('-');
+  return `${d}/${m}/${y} ${String(Math.floor(c.minute / 60)).padStart(2, '0')}:${String(c.minute % 60).padStart(2, '0')}`;
+}
+
 export async function reportXlsx(ctx: AppContext, actor: Actor, from: string, to: string, lang: Lang): Promise<Buffer> {
   const r = report(ctx, actor, from, to);
   const tr = (s: string) => translate(lang, s);
   const range = `${getShop(ctx).name} · ${from} → ${to}`;
   const hm = (ms: number) => fmtDuration(ms, false);
+  const tz = shopTz(ctx);
   const wb = new ExcelJS.Workbook();
   sheet(
     wb,
@@ -257,7 +265,7 @@ export async function reportXlsx(ctx: AppContext, actor: Actor, from: string, to
     tr('Hư hỏng'),
     `${tr('Hư hỏng')} ${range}`,
     [tr('Thời điểm'), tr('Phòng'), tr('Đồ dùng'), tr('Số lượng'), tr('Bồi thường'), tr('Ghi chú'), tr('Người ghi')],
-    r.damages.map((d) => [new Date(d.createdAt).toISOString(), d.tableName, d.itemName, d.qty, d.charge, d.note, d.userName]),
+    r.damages.map((d) => [localStamp(d.createdAt, tz), d.tableName, d.itemName, d.qty, d.charge, d.note, d.userName]),
     [4],
   );
   sheet(wb, tr('Theo ngày'), `${tr('Doanh thu theo ngày')} ${range}`, [tr('Ngày'), tr('Tiền phòng'), tr('Đồ ăn uống'), tr('Tổng thu'), tr('Chi phí')], r.byDay.map((d) => [d.day, d.time, d.items, d.total, d.expenses]), [1, 2, 3, 4]);
@@ -279,8 +287,8 @@ export async function reportXlsx(ctx: AppContext, actor: Actor, from: string, to
     [tr('Thu ngân'), tr('Mở ca'), tr('Đóng ca'), tr('Tiền đầu ca'), tr('Tiền mặt'), tr('Chuyển khoản'), tr('Thẻ'), tr('Tiền mặt phải có'), tr('Tiền mặt đếm được'), tr('Chênh lệch')],
     r.shifts.map((s) => [
       s.userName,
-      new Date(s.openedAt).toISOString(),
-      s.closedAt ? new Date(s.closedAt).toISOString() : '',
+      localStamp(s.openedAt, tz),
+      s.closedAt ? localStamp(s.closedAt, tz) : '',
       s.openingCash,
       s.byMethod.cash,
       s.byMethod.transfer,
@@ -300,7 +308,7 @@ export async function reportXlsx(ctx: AppContext, actor: Actor, from: string, to
     invs.map((i) => [
       i.code,
       i.kind === 'adjust' ? tr('Điều chỉnh') : tr('Bán'),
-      new Date(i.created_at).toISOString(),
+      localStamp(i.created_at, tz),
       i.table_name,
       i.member_name,
       hm(i.play_ms),
