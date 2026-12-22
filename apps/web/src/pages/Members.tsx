@@ -29,27 +29,29 @@ export default function Members() {
   });
   return (
     <div>
-      <PageHeader title={t('Hội viên')} actions={can('member.manage') && <Button onClick={() => setF(empty())}><Plus size={16} /> {t('Thêm hội viên')}</Button>} />
+      <PageHeader title={t('Hội viên')} actions={can('member.manage') && <Button data-tour="members-add" onClick={() => setF(empty())}><Plus size={16} /> {t('Thêm hội viên')}</Button>} />
       <Card>
-        <Input placeholder={t('Tìm tên, số điện thoại, mã…')} value={q} onChange={(e) => setQ(e.target.value)} className="mb-3 max-w-sm" />
-        {!list.data ? <Loading /> : list.data.length === 0 ? <Empty title={t('Chưa có hội viên')} /> : (
-          <table className="w-full text-sm">
-            <thead className="text-left text-slate-500"><tr><th className="py-2">{t('Tên')}</th><th>{t('Điện thoại')}</th><th>{t('Mã')}</th><th>{t('Ưu đãi giờ')}</th><th>{t('Ưu đãi đồ')}</th><th>{t('Lượt hát')}</th><th /></tr></thead>
-            <tbody>
-              {list.data.map((m) => (
-                <tr key={m.id} className="border-t border-slate-100">
-                  <td className="py-2 font-medium">{m.name} {!m.active && <Badge>{t('Ngừng')}</Badge>}</td>
-                  <td>{m.phone}</td>
-                  <td>{m.code}</td>
-                  <td>{m.timeDiscountPct}%</td>
-                  <td>{m.itemDiscountPct}%</td>
-                  <td>{m.visits}</td>
-                  <td className="text-right">{can('member.manage') && <Button size="xs" variant="outline" onClick={() => setF({ ...m })}>{t('Sửa')}</Button>}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        )}
+        <Input placeholder={t('Tìm tên, số điện thoại, mã…')} value={q} onChange={(e) => setQ(e.target.value)} className="mb-3 max-w-sm" data-tour="members-search" />
+        <div data-tour="members-list">
+          {!list.data ? <Loading /> : list.data.length === 0 ? <Empty title={t('Chưa có hội viên')} /> : (
+            <table className="w-full text-sm">
+              <thead className="text-left text-slate-500"><tr><th className="py-2">{t('Tên')}</th><th>{t('Điện thoại')}</th><th>{t('Mã')}</th><th>{t('Ưu đãi giờ')}</th><th>{t('Ưu đãi đồ')}</th><th>{t('Lượt hát')}</th><th /></tr></thead>
+              <tbody>
+                {list.data.map((m) => (
+                  <tr key={m.id} className="border-t border-slate-100">
+                    <td className="py-2 font-medium">{m.name} {!m.active && <Badge>{t('Ngừng')}</Badge>}</td>
+                    <td>{m.phone}</td>
+                    <td>{m.code}</td>
+                    <td>{m.timeDiscountPct}%</td>
+                    <td>{m.itemDiscountPct}%</td>
+                    <td>{m.visits}</td>
+                    <td className="text-right">{can('member.manage') && <Button size="xs" variant="outline" onClick={() => setF({ ...m })}>{t('Sửa')}</Button>}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          )}
+        </div>
       </Card>
       {f && (
         <Modal open onClose={() => setF(null)} title={f.id ? t('Sửa hội viên') : t('Thêm hội viên')}

@@ -31,51 +31,55 @@ export default function Approvals() {
   return (
     <div className="space-y-4">
       <PageHeader title={t('Yêu cầu duyệt')} subtitle={t('Chỉnh giờ và hủy món đã làm cần người có quyền duyệt.')} />
-      <Tabs value={tab} onChange={setTab} items={[{ id: 'pending', label: t('Chờ duyệt') }, { id: '', label: t('Tất cả') }]} />
+      <div data-tour="approvals-tabs">
+        <Tabs value={tab} onChange={setTab} items={[{ id: 'pending', label: t('Chờ duyệt') }, { id: '', label: t('Tất cả') }]} />
+      </div>
       <Card>
-        {!list.data ? <Loading /> : list.data.length === 0 ? <Empty title={t('Không có yêu cầu')} /> : (
-          <table className="w-full text-sm">
-            <thead className="text-left text-slate-500">
-              <tr><th className="py-2">{t('Lúc')}</th><th>{t('Phòng / phiên')}</th><th>{t('Yêu cầu')}</th><th>{t('Lý do')}</th><th>{t('Người gửi')}</th><th>{t('Trạng thái')}</th><th /></tr>
-            </thead>
-            <tbody>
-              {list.data.map((a) => (
-                <tr key={a.id} className="border-t border-slate-100 align-top">
-                  <td className="py-2 text-xs">{fmtDateTime(a.requestedAt)}</td>
-                  <td><Link className="text-brand-700 hover:underline" to={`/session/${a.sessionId}`}>{a.tableName} · {a.sessionCode}</Link></td>
-                  <td>
-                    {a.kind === 'time.adjust'
-                      ? `${t('Chỉnh')} ${a.summary.field === 'start' ? t('giờ bắt đầu') : t('giờ kết thúc')}: ${fmtDateTime(a.summary.oldValue)} → ${fmtDateTime(a.summary.newValue)}`
-                      : `${t('Hủy món')}: ${a.summary.itemName} × ${a.summary.qty}`}
-                  </td>
-                  <td>{a.reason}</td>
-                  <td>{a.requestedBy}</td>
-                  <td>
-                    <Badge color={STATUS[a.status].color}>{t(STATUS[a.status].label)}</Badge>
-                    {a.decidedBy && <div className="text-xs text-slate-500">{a.decidedBy}{a.decideNote && ` · ${a.decideNote}`}</div>}
-                  </td>
-                  <td className="space-x-1 whitespace-nowrap text-right">
-                    {a.status === 'pending' && canDecide(a) && (
-                      <>
-                        <Button size="xs" onClick={() => decide.mutate({ id: a.id, approve: true, note: '' })} loading={decide.isPending}><Check size={14} /> {t('Duyệt')}</Button>
-                        <Button
-                          size="xs"
-                          variant="outline"
-                          onClick={() => {
-                            const note = prompt(t('Lý do từ chối?'));
-                            if (note !== null) decide.mutate({ id: a.id, approve: false, note });
-                          }}
-                        >
-                          <X size={14} /> {t('Từ chối')}
-                        </Button>
-                      </>
-                    )}
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        )}
+        <div data-tour="approvals-list">
+          {!list.data ? <Loading /> : list.data.length === 0 ? <Empty title={t('Không có yêu cầu')} /> : (
+            <table className="w-full text-sm">
+              <thead className="text-left text-slate-500">
+                <tr><th className="py-2">{t('Lúc')}</th><th>{t('Phòng / phiên')}</th><th>{t('Yêu cầu')}</th><th>{t('Lý do')}</th><th>{t('Người gửi')}</th><th>{t('Trạng thái')}</th><th /></tr>
+              </thead>
+              <tbody>
+                {list.data.map((a) => (
+                  <tr key={a.id} className="border-t border-slate-100 align-top">
+                    <td className="py-2 text-xs">{fmtDateTime(a.requestedAt)}</td>
+                    <td><Link className="text-brand-700 hover:underline" to={`/session/${a.sessionId}`}>{a.tableName} · {a.sessionCode}</Link></td>
+                    <td>
+                      {a.kind === 'time.adjust'
+                        ? `${t('Chỉnh')} ${a.summary.field === 'start' ? t('giờ bắt đầu') : t('giờ kết thúc')}: ${fmtDateTime(a.summary.oldValue)} → ${fmtDateTime(a.summary.newValue)}`
+                        : `${t('Hủy món')}: ${a.summary.itemName} × ${a.summary.qty}`}
+                    </td>
+                    <td>{a.reason}</td>
+                    <td>{a.requestedBy}</td>
+                    <td>
+                      <Badge color={STATUS[a.status].color}>{t(STATUS[a.status].label)}</Badge>
+                      {a.decidedBy && <div className="text-xs text-slate-500">{a.decidedBy}{a.decideNote && ` · ${a.decideNote}`}</div>}
+                    </td>
+                    <td className="space-x-1 whitespace-nowrap text-right">
+                      {a.status === 'pending' && canDecide(a) && (
+                        <>
+                          <Button size="xs" onClick={() => decide.mutate({ id: a.id, approve: true, note: '' })} loading={decide.isPending}><Check size={14} /> {t('Duyệt')}</Button>
+                          <Button
+                            size="xs"
+                            variant="outline"
+                            onClick={() => {
+                              const note = prompt(t('Lý do từ chối?'));
+                              if (note !== null) decide.mutate({ id: a.id, approve: false, note });
+                            }}
+                          >
+                            <X size={14} /> {t('Từ chối')}
+                          </Button>
+                        </>
+                      )}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          )}
+        </div>
       </Card>
     </div>
   );

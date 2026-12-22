@@ -50,43 +50,45 @@ export default function Expenses() {
     <div className="space-y-4">
       <PageHeader
         title={t('Chi phí')}
-        actions={<Button onClick={() => setF({ day: todayIso(), category: EXPENSE_CATEGORIES[0], amount: 0, method: 'cash', note: '' })}><Plus size={16} /> {t('Ghi chi phí')}</Button>}
+        actions={<Button data-tour="expenses-add" onClick={() => setF({ day: todayIso(), category: EXPENSE_CATEGORIES[0], amount: 0, method: 'cash', note: '' })}><Plus size={16} /> {t('Ghi chi phí')}</Button>}
       />
       <Card>
-        <div className="mb-3 flex flex-wrap items-center gap-2">
+        <div className="mb-3 flex flex-wrap items-center gap-2" data-tour="expenses-filter">
           <Input type="date" className="w-44" value={from} onChange={(e) => setFrom(e.target.value)} />
           <span>→</span>
           <Input type="date" className="w-44" value={to} onChange={(e) => setTo(e.target.value)} />
           <Input className="max-w-xs" placeholder={t('Tìm khoản chi, ghi chú…')} value={q} onChange={(e) => setQ(e.target.value)} />
           <span className="ml-auto font-semibold">{t('Tổng chi')}: {fmtVnd(total)}</span>
         </div>
-        {!list.data ? <Loading /> : list.data.length === 0 ? <Empty title={t('Chưa có khoản chi')} /> : (
-          <table className="w-full text-sm">
-            <thead className="text-left text-slate-500">
-              <tr><th className="py-2">{t('Ngày')}</th><th>{t('Khoản chi')}</th><th className="text-right">{t('Số tiền')}</th><th>{t('Hình thức')}</th><th>{t('Ghi chú')}</th><th>{t('Người ghi')}</th><th /></tr>
-            </thead>
-            <tbody>
-              {list.data.map((e) => (
-                <tr key={e.id} className={`border-t border-slate-100 ${e.voided ? 'text-slate-400 line-through' : ''}`}>
-                  <td className="py-2">{fmtDate(e.day)}</td>
-                  <td>{t(e.category)}</td>
-                  <td className="text-right tabular-nums">{fmtVnd(e.amount)}</td>
-                  <td>{t(PAY_METHOD_LABELS[e.method])}</td>
-                  <td>{e.note}{e.voided && <span className="ml-1 no-underline"><Badge color="red">{t('Đã hủy')}: {e.voidReason}</Badge></span>}</td>
-                  <td>{e.userName}</td>
-                  <td className="text-right">
-                    {!e.voided && can('expense.void') && (
-                      <Button size="xs" variant="ghost" onClick={() => {
-                        const reason = prompt(t('Lý do hủy phiếu chi?'));
-                        if (reason !== null) voidIt.mutate({ id: e.id, reason });
-                      }}>{t('Hủy')}</Button>
-                    )}
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        )}
+        <div data-tour="expenses-list">
+          {!list.data ? <Loading /> : list.data.length === 0 ? <Empty title={t('Chưa có khoản chi')} /> : (
+            <table className="w-full text-sm">
+              <thead className="text-left text-slate-500">
+                <tr><th className="py-2">{t('Ngày')}</th><th>{t('Khoản chi')}</th><th className="text-right">{t('Số tiền')}</th><th>{t('Hình thức')}</th><th>{t('Ghi chú')}</th><th>{t('Người ghi')}</th><th /></tr>
+              </thead>
+              <tbody>
+                {list.data.map((e) => (
+                  <tr key={e.id} className={`border-t border-slate-100 ${e.voided ? 'text-slate-400 line-through' : ''}`}>
+                    <td className="py-2">{fmtDate(e.day)}</td>
+                    <td>{t(e.category)}</td>
+                    <td className="text-right tabular-nums">{fmtVnd(e.amount)}</td>
+                    <td>{t(PAY_METHOD_LABELS[e.method])}</td>
+                    <td>{e.note}{e.voided && <span className="ml-1 no-underline"><Badge color="red">{t('Đã hủy')}: {e.voidReason}</Badge></span>}</td>
+                    <td>{e.userName}</td>
+                    <td className="text-right">
+                      {!e.voided && can('expense.void') && (
+                        <Button size="xs" variant="ghost" onClick={() => {
+                          const reason = prompt(t('Lý do hủy phiếu chi?'));
+                          if (reason !== null) voidIt.mutate({ id: e.id, reason });
+                        }}>{t('Hủy')}</Button>
+                      )}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          )}
+        </div>
       </Card>
       {f && (
         <Modal open onClose={() => setF(null)} title={t('Ghi chi phí')}

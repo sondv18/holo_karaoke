@@ -168,6 +168,47 @@ const en: Record<string, string> = {
   'Danh sách hóa đơn': 'Invoice list',
   'Hóa đơn đã chốt không sửa. Cần sửa thì lập chứng từ điều chỉnh có lý do, ghi vào nhật ký.':
     'Finalised invoices cannot be edited. To correct one, create an adjustment with a reason; it is recorded in the audit log.',
+  // Tour: Yêu cầu duyệt
+  'Yêu cầu duyệt': 'Approval requests',
+  'Chỉnh giờ và hủy món đã làm do nhân viên gửi lên; người có quyền duyệt hoặc từ chối có lý do.':
+    'Time changes and cancellations of prepared items sent in by staff; someone with permission approves or rejects them with a reason.',
+  'Yêu cầu từ đâu ra': 'Where requests come from',
+  'Ở màn phiên hát, nhân viên không đủ quyền mà cần chỉnh giờ bắt đầu, kết thúc hoặc hủy món quầy bar đã làm thì bấm Xin chỉnh giờ hoặc hủy món kèm lý do: yêu cầu được gửi về đây chờ quản lý duyệt.':
+    'On the room session screen, staff without permission who need to change the start or end time, or cancel an item the bar has already made, click Request time change or cancel the item with a reason: the request comes here for a manager to approve.',
+  'Chờ duyệt và tất cả': 'Pending and all',
+  'Chờ duyệt là các yêu cầu chưa xử lý, tự làm mới mỗi 30 giây. Tất cả để xem lại ai đã duyệt, từ chối và ghi chú gì. Nhân viên chỉ thấy yêu cầu của chính mình.':
+    'Pending shows requests not yet handled and refreshes every 30 seconds. All lets you review who approved or rejected what, with their notes. Staff only see their own requests.',
+  'Duyệt hoặc từ chối': 'Approve or reject',
+  'Mỗi dòng ghi phòng, phiên, nội dung xin đổi, lý do và người gửi; bấm tên phòng để mở phiên. Duyệt thì thay đổi được thực hiện ngay trên phiên; từ chối phải ghi lý do. Mọi quyết định đều vào nhật ký.':
+    'Each row shows the room, session, requested change, reason and sender; click the room to open the session. Approving applies the change to the session immediately; rejecting needs a reason. Every decision goes into the activity log.',
+  // Tour: Chi phí
+  'Chi phí': 'Expenses',
+  'Ghi khoản chi theo ngày, khoản mục, hình thức; chi tiền mặt trừ vào ca; hủy phải ghi lý do.':
+    'Record expenses by date, category and payment method; cash expenses come out of the shift; voiding needs a reason.',
+  'Ghi chi phí': 'Record an expense',
+  'Chọn ngày, khoản chi (nhập hàng, điện nước, sửa chữa...), số tiền, hình thức và ghi chú. Chi bằng tiền mặt được trừ vào tiền mặt phải có của ca thu ngân đang mở.':
+    'Pick the date, category (stock, utilities, repairs...), amount, payment method and a note. Cash expenses are deducted from the expected cash of the open cashier shift.',
+  'Lọc và tổng chi': 'Filter and total',
+  'Mặc định từ đầu tháng tới hôm nay. Đổi khoảng ngày hoặc gõ khoản chi, ghi chú để tìm; tổng chi bên phải không tính phiếu đã hủy.':
+    'Defaults to the start of the month until today. Change the dates or type a category or note to search; the total on the right excludes voided expenses.',
+  'Phiếu chi': 'Expense records',
+  'Phiếu chi không xóa được. Ghi nhầm thì chủ quán hoặc quản lý bấm Hủy và ghi lý do: phiếu bị gạch, vẫn giữ lại để đối chiếu. Chi phí được trừ khi xem lãi trong Báo cáo.':
+    'Expenses cannot be deleted. For a mistake, the owner or a manager clicks Void and gives a reason: the record is struck through but kept for reconciliation. Expenses are deducted when Reports show profit.',
+  // Tour: Hội viên
+  'Hội viên': 'Members',
+  'Khách quen được giảm % tiền giờ và % tiền đồ; tìm theo tên, số điện thoại, mã thẻ.':
+    'Regulars get a percentage off room time and off food and drinks; search by name, phone or card code.',
+  'Thêm hội viên': 'Add a member',
+  'Nhập tên, số điện thoại, mã thẻ và mức ưu đãi: giảm bao nhiêu % tiền giờ, bao nhiêu % tiền đồ. Hội viên không còn ưu đãi thì bỏ chọn Đang hoạt động thay vì xóa.':
+    'Enter the name, phone, card code and discounts: what percentage off room time and off food and drinks. For a member who no longer gets discounts, untick Active instead of deleting.',
+  'Tìm hội viên': 'Find a member',
+  'Gõ tên, số điện thoại hoặc mã thẻ để tìm nhanh khi khách đến.': 'Type a name, phone number or card code to find them quickly when they arrive.',
+  'Danh sách hội viên': 'Member list',
+  'Xem mức ưu đãi và số lượt hát của từng khách. Bấm Sửa để đổi ưu đãi hoặc thông tin.':
+    'See each member\'s discounts and number of visits. Click Edit to change the discounts or details.',
+  'Áp dụng khi khách hát': 'Apply during a session',
+  'Ở màn phiên hát, bấm nút Hội viên và chọn khách: tiền giờ và tiền đồ được giảm theo mức của hội viên, hiện thành dòng Ưu đãi hội viên trên hóa đơn.':
+    'On the room session screen, click Member and pick the customer: room time and food and drinks are discounted at the member\'s rates, shown as a Member discount line on the invoice.',
   // Tour: Báo cáo
   'Báo cáo': 'Reports',
   'Doanh thu, tiền phòng, dịch vụ, phụ thu, chi phí, công suất phòng; xuất Excel.':

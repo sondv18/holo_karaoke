@@ -285,6 +285,34 @@ const serving: TourDef = {
   ],
 };
 
+const approvals: TourDef = {
+  id: 'approvals',
+  title: 'Yêu cầu duyệt',
+  screen: 'Yêu cầu duyệt',
+  summary: 'Chỉnh giờ và hủy món đã làm do nhân viên gửi lên; người có quyền duyệt hoặc từ chối có lý do.',
+  routes: ['/approvals'],
+  perms: ['table.view'],
+  steps: [
+    {
+      route: '/approvals',
+      title: 'Yêu cầu từ đâu ra',
+      body: 'Ở màn phiên hát, nhân viên không đủ quyền mà cần chỉnh giờ bắt đầu, kết thúc hoặc hủy món quầy bar đã làm thì bấm Xin chỉnh giờ hoặc hủy món kèm lý do: yêu cầu được gửi về đây chờ quản lý duyệt.',
+    },
+    {
+      target: 'approvals-tabs',
+      title: 'Chờ duyệt và tất cả',
+      body: 'Chờ duyệt là các yêu cầu chưa xử lý, tự làm mới mỗi 30 giây. Tất cả để xem lại ai đã duyệt, từ chối và ghi chú gì. Nhân viên chỉ thấy yêu cầu của chính mình.',
+      side: 'bottom',
+    },
+    {
+      target: 'approvals-list',
+      title: 'Duyệt hoặc từ chối',
+      body: 'Mỗi dòng ghi phòng, phiên, nội dung xin đổi, lý do và người gửi; bấm tên phòng để mở phiên. Duyệt thì thay đổi được thực hiện ngay trên phiên; từ chối phải ghi lý do. Mọi quyết định đều vào nhật ký.',
+      side: 'top',
+    },
+  ],
+};
+
 const shifts: TourDef = {
   id: 'shifts',
   title: 'Ca thu ngân',
@@ -338,6 +366,72 @@ const invoices: TourDef = {
   ],
 };
 
+const expenses: TourDef = {
+  id: 'expenses',
+  title: 'Chi phí',
+  screen: 'Chi phí',
+  summary: 'Ghi khoản chi theo ngày, khoản mục, hình thức; chi tiền mặt trừ vào ca; hủy phải ghi lý do.',
+  routes: ['/expenses'],
+  perms: ['expense.manage'],
+  steps: [
+    {
+      target: 'expenses-add',
+      route: '/expenses',
+      title: 'Ghi chi phí',
+      body: 'Chọn ngày, khoản chi (nhập hàng, điện nước, sửa chữa...), số tiền, hình thức và ghi chú. Chi bằng tiền mặt được trừ vào tiền mặt phải có của ca thu ngân đang mở.',
+      side: 'left',
+    },
+    {
+      target: 'expenses-filter',
+      route: '/expenses',
+      title: 'Lọc và tổng chi',
+      body: 'Mặc định từ đầu tháng tới hôm nay. Đổi khoảng ngày hoặc gõ khoản chi, ghi chú để tìm; tổng chi bên phải không tính phiếu đã hủy.',
+      side: 'bottom',
+    },
+    {
+      target: 'expenses-list',
+      title: 'Phiếu chi',
+      body: 'Phiếu chi không xóa được. Ghi nhầm thì chủ quán hoặc quản lý bấm Hủy và ghi lý do: phiếu bị gạch, vẫn giữ lại để đối chiếu. Chi phí được trừ khi xem lãi trong Báo cáo.',
+      side: 'top',
+    },
+  ],
+};
+
+const members: TourDef = {
+  id: 'members',
+  title: 'Hội viên',
+  screen: 'Hội viên',
+  summary: 'Khách quen được giảm % tiền giờ và % tiền đồ; tìm theo tên, số điện thoại, mã thẻ.',
+  routes: ['/members'],
+  perms: ['member.manage'],
+  steps: [
+    {
+      target: 'members-add',
+      route: '/members',
+      title: 'Thêm hội viên',
+      body: 'Nhập tên, số điện thoại, mã thẻ và mức ưu đãi: giảm bao nhiêu % tiền giờ, bao nhiêu % tiền đồ. Hội viên không còn ưu đãi thì bỏ chọn Đang hoạt động thay vì xóa.',
+      side: 'left',
+    },
+    {
+      target: 'members-search',
+      route: '/members',
+      title: 'Tìm hội viên',
+      body: 'Gõ tên, số điện thoại hoặc mã thẻ để tìm nhanh khi khách đến.',
+      side: 'bottom',
+    },
+    {
+      target: 'members-list',
+      title: 'Danh sách hội viên',
+      body: 'Xem mức ưu đãi và số lượt hát của từng khách. Bấm Sửa để đổi ưu đãi hoặc thông tin.',
+      side: 'top',
+    },
+    {
+      title: 'Áp dụng khi khách hát',
+      body: 'Ở màn phiên hát, bấm nút Hội viên và chọn khách: tiền giờ và tiền đồ được giảm theo mức của hội viên, hiện thành dòng Ưu đãi hội viên trên hóa đơn.',
+    },
+  ],
+};
+
 const reports: TourDef = {
   id: 'reports',
   title: 'Báo cáo',
@@ -376,19 +470,19 @@ const reports: TourDef = {
   ],
 };
 
-export const TOURS: TourDef[] = [welcome, welcomeFloor, welcomeBar, shopInfo, venue, menu, map, bookings, kitchen, serving, shifts, invoices, reports];
+export const TOURS: TourDef[] = [welcome, welcomeFloor, welcomeBar, shopInfo, venue, menu, map, bookings, kitchen, serving, approvals, shifts, invoices, expenses, members, reports];
 
 /**
  * Hành trình đầy đủ theo thứ tự nghiệp vụ quán karaoke: chuẩn bị (thông tin quán, phòng & giá giờ, đồ uống) → mở phòng
- * tính giờ → đặt phòng trước → quầy bar, ra đồ → ca thu ngân, thanh toán → báo cáo. Màn không có quyền thì tự bỏ qua
- * (thu ngân: Bắt đầu → Sơ đồ phòng → Đặt phòng → Ra đồ → Ca thu ngân → Thanh toán; phục vụ: Bắt đầu → Sơ đồ phòng →
- * Đặt phòng → Ra đồ; quầy bar: Bắt đầu → Quầy bar → Ra đồ).
+ * tính giờ → đặt phòng trước → quầy bar, ra đồ → yêu cầu duyệt → ca thu ngân, thanh toán → chi phí, hội viên → báo cáo. Màn không có quyền thì tự
+ * bỏ qua (thu ngân: Bắt đầu → Sơ đồ phòng → Đặt phòng → Ra đồ → Yêu cầu duyệt → Ca thu ngân → Thanh toán → Chi phí →
+ * Hội viên; phục vụ: Bắt đầu → Sơ đồ phòng → Đặt phòng → Ra đồ → Yêu cầu duyệt; quầy bar: Bắt đầu → Quầy bar → Ra đồ).
  */
 export const FULL_JOURNEY: JourneyDef = {
   id: 'journey-full',
   title: 'Hướng dẫn đầy đủ',
   summary: 'Đi lần lượt qua các màn chính, từ cài đặt quán, phòng và giá giờ, đồ uống tới mở phòng, thanh toán và xem báo cáo.',
-  tourIds: ['welcome', 'welcome-floor', 'welcome-bar', 'shop-info', 'venue', 'menu', 'map', 'bookings', 'kitchen', 'serving', 'shifts', 'invoices', 'reports'],
+  tourIds: ['welcome', 'welcome-floor', 'welcome-bar', 'shop-info', 'venue', 'menu', 'map', 'bookings', 'kitchen', 'serving', 'approvals', 'shifts', 'invoices', 'expenses', 'members', 'reports'],
   autoStartRoles: ['owner'],
 };
 export const JOURNEYS: JourneyDef[] = [FULL_JOURNEY];
