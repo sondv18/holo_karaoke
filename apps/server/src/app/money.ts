@@ -306,7 +306,7 @@ export function pay(ctx: AppContext, actor: Actor, i: z.infer<typeof PayInput>):
     const due = total - bill.depositTotal;
     const payments = i.payments.filter((p) => p.amount > 0);
     const paid = payments.reduce((n, p) => n + p.amount, 0);
-    if (paid < due) throw badRequest(`Khách trả thiếu ${due - paid}đ`);
+    if (paid < due) throw badRequest(`Khách trả thiếu ${(due - paid).toLocaleString('vi-VN')}đ`);
     const change = paid + bill.depositTotal - total;
     if (change > 0 && change > paid + bill.depositTotal) throw badRequest('Số tiền không hợp lệ');
     const now = ctx.now();
