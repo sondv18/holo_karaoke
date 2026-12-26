@@ -1,6 +1,6 @@
 {
   "name": "holo-karaoke",
-  "version": "0.1.9",
+  "version": "0.1.10",
   "private": true,
   "type": "module",
   "description": "HOLO Karaoke - quản lý quán karaoke: tính giờ phòng theo khung giá, phụ thu, đặt phòng, gọi đồ, thanh toán, ca thu ngân; chạy trên máy hoặc trên VPS",
