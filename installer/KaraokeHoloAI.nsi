@@ -1,6 +1,6 @@
 ﻿; SPDX-License-Identifier: GPL-3.0-or-later
 ; Bộ cài HOLO Karaoke - cài theo người dùng (không cần quyền Administrator)
-; Build: makensis /DVERSION=0.1.8 /DSRCDIR=..\release\KaraokeHoloAI /DOUTFILE=..\release\KaraokeHoloAI-0.1.8-Setup.exe KaraokeHoloAI.nsi
+; Build: makensis /DVERSION=0.1.9 /DSRCDIR=..\release\KaraokeHoloAI /DOUTFILE=..\release\KaraokeHoloAI-0.1.9-Setup.exe KaraokeHoloAI.nsi
 Unicode true
 ManifestDPIAware true
 RequestExecutionLevel user
